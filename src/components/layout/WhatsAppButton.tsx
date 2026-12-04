@@ -1,8 +1,18 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
 import { WhatsAppIcon } from '@/components/ui/SocialIcons';
 
-/** Floating WhatsApp chat button. Compact by default so it never hides key actions; the label appears on hover. */
+/** Pages whose right-hand column holds the order summary and the primary button. */
+const HIDDEN_ON = ['/cart', '/checkout'];
+
+/**
+ * Floating WhatsApp chat button. Compact by default so it never hides key actions; the label appears on hover.
+ * It is hidden on the bag and checkout pages, where it would sit on top of the order summary.
+ */
 export function WhatsAppButton({ phone, message }: { phone: string; message: string }) {
-  if (!phone) return null;
+  const pathname = usePathname();
+  if (!phone || HIDDEN_ON.includes(pathname)) return null;
   const href = `https://wa.me/${phone.replace(/[^\d]/g, '')}${message ? `?text=${encodeURIComponent(message)}` : ''}`;
   return (
     <a

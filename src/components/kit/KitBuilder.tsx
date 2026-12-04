@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { useCart } from '@/components/cart/CartContext';
-import { useToast } from '@/components/Providers';
 import { cn, formatMoney, mediaUrl } from '@/lib/format';
 import type { BundleWithProducts, KitLevel } from '@/lib/types';
 
@@ -21,7 +20,6 @@ export function KitBuilder({
 }) {
   const [level, setLevel] = useState(() => levels.find((l) => l.slug === initialLevel)?.slug || levels[0]?.slug || '');
   const { addBundle, setDrawerOpen } = useCart();
-  const { push } = useToast();
 
   const active = levels.find((l) => l.slug === level);
   const matches = bundles.filter((b) => b.level === level);
@@ -129,7 +127,6 @@ export function KitBuilder({
                       image: bundle.image || bundle.products[0]?.product.images[0] || '',
                       price: bundle.bundle_price,
                     });
-                    push(`${bundle.name} added to your bag.`);
                     setDrawerOpen(true);
                   }}
                   className="btn-primary btn-md mt-6 w-full"

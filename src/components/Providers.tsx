@@ -27,11 +27,11 @@ function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-[80] flex flex-col items-center gap-2 px-4">
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-[80] flex flex-col items-center gap-2 px-4 sm:bottom-8">
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`pointer-events-auto flex max-w-md items-center gap-3 border px-4 py-3 text-sm shadow-card ${
+            className={`flex max-w-md items-center gap-3 border px-4 py-3 text-sm shadow-card ${
               toast.tone === 'error'
                 ? 'border-blood bg-ink text-bone'
                 : toast.tone === 'info'

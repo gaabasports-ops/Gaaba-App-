@@ -29,11 +29,15 @@ export function buildSchema(fields: FieldDef[], partial: boolean) {
           .max(500)
           .refine((v) => v === '' || v.startsWith('/') || /^https?:\/\//i.test(v), 'Enter a link starting with / or https://');
         break;
-      case 'select':
-        schema = z
+      case 'select': {
+        const base = z
           .union([z.string().max(120), z.number(), z.null()])
           .transform((v) => (typeof v === 'string' && /^\d+$/.test(v) ? Number(v) : v === '' ? null : v));
+        schema = f.required
+          ? base.refine((v) => v !== null, { message: `Choose a value for ${f.label.toLowerCase()}` })
+          : base;
         break;
+      }
       case 'image':
       case 'file':
         schema = z.string().trim().max(500);
@@ -106,6 +110,11 @@ export function serialize(fields: FieldDef[], data: Record<string, unknown>): Re
         break;
       case 'number':
         value = value === null ? null : Number(value);
+        break;
+      case 'select':
+        // "No selection" must stay NULL: relation columns (category_id, product_id) are
+        // foreign keys, and an empty string would fail the foreign-key check.
+        value = value === null || value === '' ? null : value;
         break;
       default:
         value = value === null ? '' : value;

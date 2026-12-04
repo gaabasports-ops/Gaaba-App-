@@ -3,13 +3,30 @@
 import { useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Trash2, Upload } from 'lucide-react';
 import { useToast } from '@/components/Providers';
-import type { FieldDef, ResourceDef } from '@/lib/admin/resources';
+import type { FieldDef, FieldType, ResourceDef } from '@/lib/admin/resources';
 import { cn, formatBytes, mediaUrl, slugify } from '@/lib/format';
 
 type Values = Record<string, unknown>;
 type Option = { value: string | number; label: string };
 
 const TRUE_BY_DEFAULT = new Set(['is_active', 'is_published', 'is_approved']);
+
+/** Field types rendered as a single control, so the label can point at it. */
+const LABELLED_TYPES = new Set<FieldType>([
+  'text',
+  'textarea',
+  'richtext',
+  'number',
+  'select',
+  'date',
+  'password',
+  'email',
+  'url',
+  'slug',
+  'tags',
+  'image',
+  'file',
+]);
 
 function asArray(value: unknown): unknown[] {
   if (Array.isArray(value)) return value;
@@ -62,10 +79,21 @@ async function uploadFile(file: File, kind: 'image' | 'pdf' | 'logo') {
   return data.path as string;
 }
 
-function TagsInput({ value, onChange, placeholder }: { value: string[]; onChange: (next: string[]) => void; placeholder?: string }) {
+function TagsInput({
+  id,
+  value,
+  onChange,
+  placeholder,
+}: {
+  id: string;
+  value: string[];
+  onChange: (next: string[]) => void;
+  placeholder?: string;
+}) {
   const [text, setText] = useState(value.join(', '));
   return (
     <input
+      id={id}
       className="input"
       value={text}
       placeholder={placeholder}
@@ -168,6 +196,7 @@ export function ResourceForm({
   function renderField(f: FieldDef) {
     const value = values[f.name];
     const disabled = f.readonly;
+    const id = `f-${f.name}`;
 
     switch (f.type) {
       case 'boolean':
@@ -180,6 +209,7 @@ export function ResourceForm({
       case 'number':
         return (
           <input
+            id={id}
             type="number"
             className="input"
             value={value as string | number}
@@ -194,7 +224,7 @@ export function ResourceForm({
       case 'select': {
         const opts = optionsFor(f);
         return (
-          <select className="input" value={String(value ?? '')} onChange={(e) => set(f.name, e.target.value)} required={f.required}>
+          <select id={id} className="input" value={String(value ?? '')} onChange={(e) => set(f.name, e.target.value)} required={f.required}>
             {!f.required && <option value="">— None —</option>}
             {opts.map((o) => (
               <option key={String(o.value)} value={String(o.value)}>
@@ -211,6 +241,7 @@ export function ResourceForm({
       case 'richtext':
         return (
           <textarea
+            id={id}
             className="input"
             rows={f.rows || (f.type === 'richtext' ? 14 : 4)}
             value={String(value ?? '')}
@@ -220,13 +251,13 @@ export function ResourceForm({
           />
         );
       case 'tags':
-        return <TagsInput value={value as string[]} onChange={(next) => set(f.name, next)} placeholder={f.placeholder} />;
+        return <TagsInput id={id} value={value as string[]} onChange={(next) => set(f.name, next)} placeholder={f.placeholder} />;
       case 'image':
         return (
           <div className="flex items-start gap-3">
             {value ? <img src={mediaUrl(String(value))} alt="" className="h-20 w-20 shrink-0 bg-ink-600 object-cover" /> : null}
             <div className="min-w-0 flex-1 space-y-2">
-              <input className="input" value={String(value ?? '')} placeholder="Image path or URL" onChange={(e) => set(f.name, e.target.value)} />
+              <input id={id} className="input" value={String(value ?? '')} placeholder="Image path or URL" onChange={(e) => set(f.name, e.target.value)} />
               <div className="flex flex-wrap gap-2">
                 <label className="btn-outline btn-sm cursor-pointer">
                   <Upload className="h-4 w-4" />
@@ -292,7 +323,7 @@ export function ResourceForm({
                 Current file: <span className="text-bone">{String(row.file_name)}</span> ({formatBytes(Number(row.file_size))})
               </p>
             ) : null}
-            <input className="input" value={String(value ?? '')} placeholder="Uploaded PDF path" onChange={(e) => set(f.name, e.target.value)} />
+            <input id={id} className="input" value={String(value ?? '')} placeholder="Uploaded PDF path" onChange={(e) => set(f.name, e.target.value)} />
             <label className="btn-outline btn-sm cursor-pointer">
               <Upload className="h-4 w-4" />
               {uploading === f.name ? 'Uploading…' : 'Upload PDF'}
@@ -301,7 +332,7 @@ export function ResourceForm({
           </div>
         );
       case 'date':
-        return <input type="date" className="input" value={String(value ?? '').slice(0, 10)} onChange={(e) => set(f.name, e.target.value)} />;
+        return <input id={id} type="date" className="input" value={String(value ?? '').slice(0, 10)} onChange={(e) => set(f.name, e.target.value)} />;
       case 'colors': {
         const list = value as { name: string; hex: string }[];
         return (
@@ -442,6 +473,7 @@ export function ResourceForm({
       case 'password':
         return (
           <input
+            id={id}
             type="password"
             className="input"
             value={String(value ?? '')}
@@ -453,6 +485,7 @@ export function ResourceForm({
       default:
         return (
           <input
+            id={id}
             type={f.type === 'email' ? 'email' : f.type === 'url' ? 'text' : 'text'}
             className={cn('input', f.type === 'slug' && 'font-mono text-xs')}
             value={String(value ?? '')}
@@ -476,7 +509,7 @@ export function ResourceForm({
               ['images', 'colors', 'specs', 'bundleItems', 'richtext', 'textarea', 'image', 'file'].includes(f.type) && 'sm:col-span-2',
             )}
           >
-            <label htmlFor={`f-${f.name}`} className="label">
+            <label htmlFor={LABELLED_TYPES.has(f.type) ? `f-${f.name}` : undefined} className="label">
               {f.label}
               {f.required && <span className="text-blood"> *</span>}
             </label>

@@ -15,9 +15,10 @@ interface CheckoutProps {
   payment: { cod_enabled: boolean; bank_enabled: boolean; bank_details: string; card_enabled: boolean; card_note: string };
   taxRate: number;
   customer: Customer | null;
+  defaultCountry: string;
 }
 
-export function CheckoutClient({ currency, shipping, payment, taxRate, customer }: CheckoutProps) {
+export function CheckoutClient({ currency, shipping, payment, taxRate, customer, defaultCountry }: CheckoutProps) {
   const router = useRouter();
   const { push } = useToast();
   const { lines, subtotal, discount, promo, promoValid, applyPromo, removePromo, clear } = useCart();
@@ -34,7 +35,7 @@ export function CheckoutClient({ currency, shipping, payment, taxRate, customer 
     city: customer?.city || '',
     state: customer?.state || '',
     postal_code: customer?.postal_code || '',
-    country: customer?.country || 'Pakistan',
+    country: customer?.country || defaultCountry,
     notes: '',
   });
   const [shippingMethod, setShippingMethod] = useState<'standard' | 'express'>('standard');

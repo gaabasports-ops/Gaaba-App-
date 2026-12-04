@@ -330,6 +330,7 @@ export function ResourceManager({
                           disabled={busy || !canWrite}
                           onClick={() => runAction(action, Number(row.id))}
                           title={action.label}
+                          aria-label={action.label}
                           className="grid h-9 w-9 place-items-center border border-ink-500 text-bone-300 hover:border-bone hover:text-bone disabled:opacity-40"
                         >
                           <AdminIcon name={action.icon} />

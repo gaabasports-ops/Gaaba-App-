@@ -218,7 +218,7 @@ export const RESOURCES: ResourceDef[] = [
     fields: [
       { name: 'code', label: 'Code', type: 'text', required: true, inList: true, render: 'badge', placeholder: 'FIGHT10' },
       { name: 'description', label: 'Description', type: 'text', inList: true, render: 'text' },
-      { name: 'type', label: 'Type', type: 'select', options: [{ value: 'percent', label: 'Percentage' }, { value: 'fixed', label: 'Fixed amount' }], half: true },
+      { name: 'type', label: 'Type', type: 'select', required: true, options: [{ value: 'percent', label: 'Percentage' }, { value: 'fixed', label: 'Fixed amount' }], half: true },
       { name: 'value', label: 'Value', type: 'number', required: true, min: 0, step: 0.01, inList: true, render: 'number', half: true },
       { name: 'min_order', label: 'Minimum order', type: 'number', min: 0, step: 0.01, half: true },
       { name: 'max_uses', label: 'Max uses (0 = unlimited)', type: 'number', min: 0, step: 1, half: true },
@@ -366,7 +366,7 @@ export const RESOURCES: ResourceDef[] = [
     searchColumns: ['title', 'eyebrow'],
     defaultSort: 'sort_order ASC',
     fields: [
-      { name: 'placement', label: 'Placement', type: 'select', options: [{ value: 'hero', label: 'Hero' }, { value: 'promo', label: 'Promo grid' }], inList: true, render: 'badge', half: true },
+      { name: 'placement', label: 'Placement', type: 'select', required: true, options: [{ value: 'hero', label: 'Hero' }, { value: 'promo', label: 'Promo grid' }], inList: true, render: 'badge', half: true },
       { name: 'badge', label: 'Badge', type: 'text', half: true },
       { name: 'eyebrow', label: 'Eyebrow', type: 'text', placeholder: 'GAABA SPORT · COMBAT COLLECTION' },
       { name: 'title', label: 'Headline', type: 'text', required: true, inList: true, render: 'text' },
@@ -427,7 +427,7 @@ export const RESOURCES: ResourceDef[] = [
       },
     ],
     fields: [
-      { name: 'type', label: 'Type', type: 'select', options: [{ value: 'fighter', label: 'Fighter' }, { value: 'trainer', label: 'Trainer' }, { value: 'gym', label: 'Gym' }, { value: 'event', label: 'Event' }, { value: 'sponsor', label: 'Sponsor' }], inList: true, render: 'badge', half: true },
+      { name: 'type', label: 'Type', type: 'select', required: true, options: [{ value: 'fighter', label: 'Fighter' }, { value: 'trainer', label: 'Trainer' }, { value: 'gym', label: 'Gym' }, { value: 'event', label: 'Event' }, { value: 'sponsor', label: 'Sponsor' }], inList: true, render: 'badge', half: true },
       { name: 'name', label: 'Name', type: 'text', required: true, inList: true, render: 'text', half: true },
       { name: 'role_title', label: 'Role / title', type: 'text', inList: true, render: 'text' },
       { name: 'location', label: 'Location', type: 'text', half: true },
@@ -559,7 +559,7 @@ export const RESOURCES: ResourceDef[] = [
     fields: [
       { name: 'name', label: 'Name', type: 'text', required: true, inList: true, render: 'text' },
       { name: 'email', label: 'Email', type: 'email', required: true, inList: true, render: 'text' },
-      { name: 'role', label: 'Role', type: 'select', options: [{ value: 'owner', label: 'Owner' }, { value: 'manager', label: 'Store Manager' }, { value: 'content', label: 'Content Editor' }, { value: 'support', label: 'Support & Fulfillment' }], inList: true, render: 'badge', half: true },
+      { name: 'role', label: 'Role', type: 'select', required: true, options: [{ value: 'owner', label: 'Owner' }, { value: 'manager', label: 'Store Manager' }, { value: 'content', label: 'Content Editor' }, { value: 'support', label: 'Support & Fulfillment' }], inList: true, render: 'badge', half: true },
       { name: 'password', label: 'Set password', type: 'password', half: true, help: 'Leave empty to keep the current password.' },
       { name: 'is_active', label: 'Active', type: 'boolean', inList: true, render: 'boolean', half: true },
     ],

@@ -3,14 +3,12 @@
 import { useState } from 'react';
 import { ShoppingBag } from 'lucide-react';
 import { useCart } from '@/components/cart/CartContext';
-import { useToast } from '@/components/Providers';
 import { WishlistButton } from '@/components/wishlist/WishlistButton';
 import { cn } from '@/lib/format';
 import type { Product } from '@/lib/types';
 
 export function AddToCartPanel({ product }: { product: Product }) {
   const { addProduct, setDrawerOpen } = useCart();
-  const { push } = useToast();
   const [size, setSize] = useState(product.sizes[0] || '');
   const [color, setColor] = useState(product.colors[0]?.name || '');
   const [qty, setQty] = useState(1);
@@ -32,7 +30,7 @@ export function AddToCartPanel({ product }: { product: Product }) {
       },
       qty,
     );
-    push(`${product.name} added to your bag.`);
+    // The bag drawer opening is the confirmation, so no toast is needed here.
     setDrawerOpen(true);
   }
 

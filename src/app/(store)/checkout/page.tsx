@@ -18,6 +18,7 @@ export default async function CheckoutPage() {
         payment={settings.payment}
         taxRate={Number(settings.system.tax_rate || 0)}
         customer={customer}
+        defaultCountry={settings.contact.country}
       />
     </div>
   );

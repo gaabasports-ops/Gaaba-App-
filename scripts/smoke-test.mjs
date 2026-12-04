@@ -321,6 +321,34 @@ async function main() {
     }
     const publicCheck = await anon.get(`/api/products?ids=${productId}`);
     ok(publicCheck.status === 200, 'Public product endpoint tolerates hidden products');
+
+    const uncategorised = await admin.patch(`/api/admin/products/${productId}`, { category_id: null });
+    ok(
+      uncategorised.status === 200 && uncategorised.data?.item?.category_id === null,
+      'Clearing a product category stores NULL',
+      JSON.stringify(uncategorised.data).slice(0, 200),
+    );
+    const noCategory = await admin.post('/api/admin/products', {
+      name: `Smoke Test Bag ${stamp}`,
+      slug: `smoke-test-bag-${stamp}`,
+      sku: `SMOKE-BAG-${stamp}`,
+      category_id: null,
+      price: 49,
+      stock: 3,
+      images: [],
+      is_active: false,
+    });
+    ok(noCategory.status === 201 && noCategory.data?.item?.category_id === null, 'Create product without a category', JSON.stringify(noCategory.data).slice(0, 200));
+    if (noCategory.data?.item?.id) {
+      const removedBag = await admin.delete(`/api/admin/products/${noCategory.data.item.id}`);
+      ok(removedBag.status === 200, 'Delete uncategorised product');
+    }
+    const badType = await admin.post('/api/admin/discounts', {
+      code: `SMOKE-${stamp}`,
+      type: null,
+      value: 10,
+    });
+    ok(badType.status === 422 && /Choose a value/i.test(badType.data?.error || ''), 'Required select rejects an empty value', JSON.stringify(badType.data).slice(0, 200));
     const removed = await admin.delete(`/api/admin/products/${productId}`);
     ok(removed.status === 200, 'Delete product');
   }

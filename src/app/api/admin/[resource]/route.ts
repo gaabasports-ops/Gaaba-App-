@@ -3,6 +3,7 @@ import { requireAdmin } from '@/lib/auth';
 import { adminList } from '@/lib/data/admin';
 import { afterSave, beforeSave } from '@/lib/admin/hooks';
 import { getResource } from '@/lib/admin/resources';
+import { dbConstraintError } from '@/lib/admin/errors';
 import { buildSchema, serialize } from '@/lib/admin/validate';
 import { getDb } from '@/lib/db';
 import { assertSameOrigin, handle, HttpError, json } from '@/lib/http';
@@ -64,10 +65,8 @@ export async function POST(req: NextRequest, { params }: Ctx) {
         .run(...columns.map((c) => data[c]));
       id = Number(info.lastInsertRowid);
     } catch (err) {
-      const code = (err as { code?: string }).code || '';
-      if (code.startsWith('SQLITE_CONSTRAINT')) {
-        throw new HttpError('A record with one of these values already exists (slug, email, SKU or code must be unique).', 409);
-      }
+      const known = dbConstraintError(err);
+      if (known) throw known;
       throw err;
     }
 

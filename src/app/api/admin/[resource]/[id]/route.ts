@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
 import { afterDelete, afterSave, beforeDelete, beforeSave } from '@/lib/admin/hooks';
 import { getResource } from '@/lib/admin/resources';
+import { dbConstraintError } from '@/lib/admin/errors';
 import { buildSchema, serialize } from '@/lib/admin/validate';
 import { getDb } from '@/lib/db';
 import { assertSameOrigin, handle, HttpError, json } from '@/lib/http';
@@ -53,10 +54,8 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
         .prepare(`UPDATE ${resource.table} SET ${columns.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`)
         .run(...columns.map((c) => data[c]), numericId);
     } catch (err) {
-      const code = (err as { code?: string }).code || '';
-      if (code.startsWith('SQLITE_CONSTRAINT')) {
-        throw new HttpError('A record with one of these values already exists (slug, email, SKU or code must be unique).', 409);
-      }
+      const known = dbConstraintError(err);
+      if (known) throw known;
       throw err;
     }
 

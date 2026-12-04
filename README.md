@@ -268,7 +268,7 @@ npm run lint        # ESLint
 npm run build       # Production build
 ```
 
-End-to-end HTTP smoke test (108 checks) against a running server:
+End-to-end HTTP smoke test (114 checks) against a running server:
 
 ```bash
 npm run build && npm start      # terminal 1

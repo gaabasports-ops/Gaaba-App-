@@ -33,8 +33,10 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
 
   return (
     <div>
-      <div
-        className="group relative aspect-[4/3] cursor-zoom-in overflow-hidden bg-bone-200"
+      <button
+        type="button"
+        aria-label={`Zoom in on ${name}`}
+        className="group relative block w-full cursor-zoom-in overflow-hidden bg-bone-200"
         onClick={() => {
           setScale(1);
           setZoomOpen(true);
@@ -62,7 +64,7 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
           <Maximize2 className="h-3.5 w-3.5 text-blood" />
           Click to zoom
         </span>
-      </div>
+      </button>
 
       {list.length > 1 && (
         <div className="mt-3 grid grid-cols-4 gap-3 sm:grid-cols-5">
